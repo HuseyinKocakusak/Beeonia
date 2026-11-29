@@ -3361,13 +3361,17 @@ document.addEventListener("DOMContentLoaded", function () {
   let lastFocus = null;
   let isModal = false;
 
+  // The image is requested only when the pop-up opens, never with the page.
+  // It has no loading="lazy": Chrome holds lazy images until every image on
+  // the page has loaded, which left the photo blank for seconds on the home
+  // page.
   function template() {
     return `
       <div class="gift-popup-card" role="dialog" aria-labelledby="giftPopupTitle" aria-describedby="giftPopupText giftPopupNote" tabindex="-1">
         <button type="button" class="gift-popup-close" aria-label="${T.close}">${ICON_CLOSE}</button>
         <picture class="gift-popup-picture">
           <source srcset="${IMAGE}.webp" type="image/webp" />
-          <img class="gift-popup-image" src="${IMAGE}.jpg" width="1200" height="800" alt="${T.alt}" loading="lazy" decoding="async" />
+          <img class="gift-popup-image" src="${IMAGE}.jpg" width="1200" height="800" alt="${T.alt}" decoding="async" fetchpriority="high" />
         </picture>
         <div class="gift-popup-body">
           <h2 class="gift-popup-title" id="giftPopupTitle">${T.title}</h2>
