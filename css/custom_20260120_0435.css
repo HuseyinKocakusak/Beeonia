@@ -4284,3 +4284,338 @@ button {
     animation: none;
   }
 }
+
+/* ========================================
+   Yılbaşı 2026 pop-up. 1 Ocak 2027'den sonra kendiliğinden kapanır, Ocak'ta kaldırılabilir.
+   Kaldırırken bu bölüm, script_20260120_0435.js sonundaki aynı başlıklı
+   blok ve images/campaign/ klasörü silinir.
+   ======================================== */
+.gift-popup {
+  --gift-popup-cream: #f5edd8;
+  --gift-popup-muted: #b8b0a0;
+  --gift-popup-hairline: rgba(201, 162, 39, 0.35);
+  position: fixed;
+  inset: 0;
+  z-index: 10000; /* above the mascot (9999) */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(13, 16, 38, 0.72);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.gift-popup.active {
+  opacity: 1;
+}
+
+.gift-popup-card {
+  position: relative;
+  width: 460px;
+  max-width: 100%;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-primary);
+  border: 1px solid var(--gift-popup-hairline);
+  transform: translateY(16px);
+  transition: transform 0.3s ease;
+}
+
+.gift-popup.active .gift-popup-card {
+  transform: none;
+}
+
+.gift-popup-card:focus {
+  outline: none;
+}
+
+.gift-popup-picture {
+  display: block;
+}
+
+.gift-popup-image {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  background: var(--bg-secondary);
+}
+
+.gift-popup-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-left: 1px solid var(--gift-popup-hairline);
+  border-bottom: 1px solid var(--gift-popup-hairline);
+  background: var(--bg-primary);
+  color: var(--accent-gold);
+}
+
+.gift-popup-close svg {
+  width: 18px;
+  height: 18px;
+}
+
+.gift-popup-close:hover {
+  color: var(--accent-gold-light);
+}
+
+.gift-popup-close:focus-visible {
+  outline: 2px solid var(--accent-gold-light);
+  outline-offset: -4px;
+}
+
+.gift-popup-body {
+  padding: 28px 32px 30px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Cinzel in capitals; lang="tr" on <html> gives the dotted İ */
+.gift-popup-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+}
+
+.gift-popup-rule {
+  display: block;
+  width: 48px;
+  height: 1px;
+  margin: 16px 0 18px;
+  background: rgba(201, 162, 39, 0.55);
+}
+
+.gift-popup-text {
+  font-family: var(--font-body);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--gift-popup-cream);
+}
+
+.gift-popup-note {
+  margin-top: 10px;
+  font-family: var(--font-body);
+  font-size: 19px;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--gift-popup-muted);
+}
+
+.gift-popup-actions {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gift-popup-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 4px;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  transition: filter 0.2s ease;
+}
+
+.gift-popup-btn svg {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+}
+
+/* "Opens WhatsApp / Instagram" arrow */
+.gift-popup-btn .gift-popup-ext {
+  width: 14px;
+  height: 14px;
+}
+
+.gift-popup-btn:hover {
+  filter: brightness(1.08);
+}
+
+.gift-popup-btn:focus-visible {
+  outline: 2px solid var(--accent-gold-light);
+  outline-offset: 2px;
+}
+
+/* WhatsApp green with the dark text of the basket button (8.3:1) */
+.gift-popup-btn-whatsapp {
+  background: #25d366;
+  color: #0b2414;
+}
+
+/* Instagram colours. The yellow-orange end stays under the side padding,
+   so the white text sits on pink, purple and blue (4.7:1 or more). */
+.gift-popup-btn-instagram {
+  background: linear-gradient(90deg, #feda75 0%, #fa7e1e 6%, #d62976 15%, #962fbf 60%, #4f5bd5 100%);
+  color: #ffffff;
+}
+
+.gift-popup-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Laptop screens about 768 px tall: a wider crop of the photo keeps the card
+   on screen. */
+@media (min-width: 769px) and (max-height: 760px) {
+  .gift-popup-image {
+    aspect-ratio: 12 / 5;
+    object-position: 50% 40%;
+  }
+}
+
+/* Mobile: a card at the bottom, at most half the screen, with no dimmed
+   backdrop, so the page stays usable around it. */
+@media (max-width: 768px) {
+  .gift-popup {
+    top: auto;
+    padding: 0 12px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: none;
+    pointer-events: none;
+  }
+
+  .gift-popup-card {
+    pointer-events: auto;
+    width: 100%;
+    max-width: 480px;
+    max-height: 50vh;
+    max-height: 50dvh;
+    margin: 0 auto;
+    padding: 16px 14px 10px;
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    grid-template-areas:
+      "title title"
+      "image text"
+      "note note"
+      "actions actions";
+    column-gap: 12px;
+    align-items: start;
+    border-color: rgba(201, 162, 39, 0.55);
+    transform: translateY(24px);
+  }
+
+  .gift-popup-body {
+    display: contents;
+  }
+
+  .gift-popup-rule {
+    display: none;
+  }
+
+  .gift-popup-close {
+    top: 2px;
+    right: 2px;
+    border: 0;
+    background: none;
+  }
+
+  .gift-popup-title {
+    grid-area: title;
+    margin: 0 40px 12px 0;
+    font-size: 22px;
+  }
+
+  .gift-popup-picture {
+    grid-area: image;
+  }
+
+  .gift-popup-image {
+    border: 1px solid var(--gift-popup-hairline);
+  }
+
+  .gift-popup-text {
+    grid-area: text;
+    font-size: 17px;
+    line-height: 1.3;
+  }
+
+  .gift-popup-note {
+    grid-area: note;
+    font-size: 17px;
+    line-height: 1.3;
+  }
+
+  .gift-popup-actions {
+    grid-area: actions;
+    margin-top: 14px;
+    gap: 8px;
+  }
+
+  .gift-popup-btn {
+    min-height: 46px;
+  }
+
+  /* The mascot stays hidden on mobile while the campaign runs. The script
+     adds .gift-popup-ended to <html> after 31 Dec 2026 23:59 (Turkey time);
+     deleting this section brings the mascot back too. */
+  html:not(.gift-popup-ended) .mascot-popup {
+    display: none;
+  }
+}
+
+/* Short phones: tighter spacing so the card stays within half the screen */
+@media (max-width: 768px) and (max-height: 620px) {
+  .gift-popup-card {
+    grid-template-columns: 96px minmax(0, 1fr);
+    padding: 12px 12px 8px;
+  }
+
+  .gift-popup-title {
+    margin-bottom: 10px;
+    font-size: 20px;
+  }
+
+  .gift-popup-text,
+  .gift-popup-note {
+    font-size: 16px;
+  }
+
+  .gift-popup-actions {
+    margin-top: 10px;
+    gap: 6px;
+  }
+
+  .gift-popup-btn {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gift-popup,
+  .gift-popup-card,
+  .gift-popup-btn {
+    transition: none;
+  }
+
+  .gift-popup-card,
+  .gift-popup.active .gift-popup-card {
+    transform: none;
+  }
+}

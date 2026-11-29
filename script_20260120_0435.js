@@ -3275,3 +3275,257 @@ document.addEventListener("DOMContentLoaded", function () {
       });
   }, 100);
 });
+
+// ========================================
+// Yılbaşı 2026 pop-up. 1 Ocak 2027'den sonra kendiliğinden kapanır, Ocak'ta kaldırılabilir.
+// Kaldırırken bu blok, css/custom_20260120_0435.css sonundaki aynı başlıklı
+// bölüm ve images/campaign/ klasörü silinir.
+// ========================================
+(function initGiftPopup() {
+  // Shown until 31 Dec 2026 23:59:59 Turkey time (UTC+3), i.e. until
+  // 31 Dec 2026 21:00 UTC. The check compares UTC milliseconds.
+  const END_UTC = Date.UTC(2026, 11, 31, 21, 0, 0);
+  const STORAGE_KEY = "beeonia-gift-popup-2026";
+  const MOBILE_QUERY = "(max-width: 768px)";
+  const html = document.documentElement;
+
+  function campaignOver() {
+    return Date.now() >= END_UTC;
+  }
+
+  if (campaignOver()) {
+    // Brings the mascot back on mobile (see the CSS section).
+    html.classList.add("gift-popup-ended");
+    return;
+  }
+
+  // Once per session. If sessionStorage is blocked, it is still shown once
+  // on this page view.
+  function seenThisSession() {
+    try {
+      return sessionStorage.getItem(STORAGE_KEY) === "1";
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function markSeen() {
+    try {
+      sessionStorage.setItem(STORAGE_KEY, "1");
+    } catch (e) {
+      /* storage blocked: shown once on this page view only */
+    }
+  }
+
+  if (seenThisSession()) return;
+
+  const lang = html.lang === "en" ? "en" : "tr";
+  const T = {
+    tr: {
+      title: "Yılbaşı Hediyesi",
+      text: "Kırmızı kurdele, kozalak ve bal kepçesiyle hazırlanmış çam balı kavanozları. 280\u00a0g, 500\u00a0g ve 750\u00a0g.",
+      note: "Kurumsal ve bireysel hediyeler için bize yazın.",
+      whatsapp: "WhatsApp'tan yazın",
+      instagram: "Instagram'dan yazın",
+      newTab: "(yeni sekmede açılır)",
+      close: "Kapat",
+      alt: "Kırmızı kurdele, kozalak ve bal kepçesiyle süslenmiş üç boy çam balı kavanozu",
+      waText: "Merhaba, yılbaşı hediyelik çam balı kavanozlarınız hakkında bilgi almak istiyorum.",
+    },
+    en: {
+      title: "New Year Gift",
+      text: "Pine honey jars finished with a red ribbon, a pine cone and a honey dipper. 280\u00a0g, 500\u00a0g and 750\u00a0g.",
+      note: "Write to us for corporate and personal gifts.",
+      whatsapp: "Message us on WhatsApp",
+      instagram: "Message us on Instagram",
+      newTab: "(opens in a new tab)",
+      close: "Close",
+      alt: "Pine honey jars in three sizes, decorated with red ribbon, pine cones and honey dippers",
+      waText: "Hello, I would like to learn more about your New Year gift pine honey jars.",
+    },
+  }[lang];
+
+  const WHATSAPP_URL = "https://wa.me/905444601822?text=" + encodeURIComponent(T.waText);
+  const INSTAGRAM_URL = "https://www.instagram.com/beeonia/";
+  const IMAGE = "/images/campaign/yilbasi-hediye-2026";
+
+  const ICON_CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+  const ICON_EXTERNAL = '<svg class="gift-popup-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>';
+  const ICON_WHATSAPP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35zM12.05 21.5h-.01a9.4 9.4 0 01-4.79-1.31l-.34-.2-3.56.93.95-3.47-.22-.36a9.4 9.4 0 01-1.44-5.01c0-5.2 4.23-9.43 9.43-9.43 2.52 0 4.89.98 6.67 2.77a9.37 9.37 0 012.76 6.67c0 5.2-4.23 9.42-9.43 9.42zm8.02-17.44A11.27 11.27 0 0012.05.75C5.8.75.72 5.83.72 12.08c0 2 .52 3.95 1.52 5.67L.62 23.25l5.63-1.48a11.3 11.3 0 005.4 1.38h.01c6.25 0 11.33-5.08 11.33-11.33 0-3.03-1.18-5.87-3.32-8.01z"/></svg>';
+  const ICON_INSTAGRAM = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>';
+
+  let triggered = false;
+  let retryPending = false;
+  let overlay = null;
+  let card = null;
+  let lastFocus = null;
+  let isModal = false;
+
+  function template() {
+    return `
+      <div class="gift-popup-card" role="dialog" aria-labelledby="giftPopupTitle" aria-describedby="giftPopupText giftPopupNote" tabindex="-1">
+        <button type="button" class="gift-popup-close" aria-label="${T.close}">${ICON_CLOSE}</button>
+        <picture class="gift-popup-picture">
+          <source srcset="${IMAGE}.webp" type="image/webp" />
+          <img class="gift-popup-image" src="${IMAGE}.jpg" width="1200" height="800" alt="${T.alt}" loading="lazy" decoding="async" />
+        </picture>
+        <div class="gift-popup-body">
+          <h2 class="gift-popup-title" id="giftPopupTitle">${T.title}</h2>
+          <span class="gift-popup-rule" aria-hidden="true"></span>
+          <p class="gift-popup-text" id="giftPopupText">${T.text}</p>
+          <p class="gift-popup-note" id="giftPopupNote">${T.note}</p>
+          <div class="gift-popup-actions">
+            <a class="gift-popup-btn gift-popup-btn-whatsapp" href="${WHATSAPP_URL}" target="_blank" rel="noopener">${ICON_WHATSAPP}<span>${T.whatsapp}</span>${ICON_EXTERNAL}<span class="gift-popup-sr"> ${T.newTab}</span></a>
+            <a class="gift-popup-btn gift-popup-btn-instagram" href="${INSTAGRAM_URL}" target="_blank" rel="noopener">${ICON_INSTAGRAM}<span>${T.instagram}</span>${ICON_EXTERNAL}<span class="gift-popup-sr"> ${T.newTab}</span></a>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  // Wait while another window is open or the visitor is typing.
+  function busy() {
+    const active = document.activeElement;
+    if (active && (/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName) || active.isContentEditable)) {
+      return true;
+    }
+    return !!document.querySelector(
+      ".product-modal.active, .cart-drawer.active, .mobile-nav.active, .lightbox.active",
+    );
+  }
+
+  function trigger() {
+    if (triggered || retryPending) return;
+    if (campaignOver()) {
+      triggered = true;
+      html.classList.add("gift-popup-ended");
+      return;
+    }
+    if (busy()) {
+      retryPending = true;
+      setTimeout(() => {
+        retryPending = false;
+        trigger();
+      }, 2000);
+      return;
+    }
+    triggered = true;
+    window.removeEventListener("scroll", onScroll);
+    open();
+  }
+
+  function onScroll() {
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    if (scrollable > 0 && window.scrollY / scrollable >= 0.3) trigger();
+  }
+
+  function open() {
+    overlay = document.createElement("div");
+    overlay.className = "gift-popup";
+    overlay.innerHTML = template();
+    document.body.appendChild(overlay);
+
+    // A stale cached stylesheet without the pop-up section: show nothing
+    // rather than an unstyled box.
+    if (getComputedStyle(overlay).position !== "fixed") {
+      overlay.remove();
+      overlay = null;
+      return;
+    }
+
+    markSeen();
+    card = overlay.querySelector(".gift-popup-card");
+    // Desktop: modal over a dimmed page. Mobile: a card at the bottom while
+    // the page stays usable, so it is not modal there.
+    isModal = !window.matchMedia(MOBILE_QUERY).matches;
+    card.setAttribute("aria-modal", isModal ? "true" : "false");
+    lastFocus = document.activeElement;
+
+    void overlay.offsetWidth; // start the fade from the hidden state
+    overlay.classList.add("active");
+    card.focus({ preventScroll: true });
+    fitToVisibleArea();
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", fitToVisibleArea);
+      window.visualViewport.addEventListener("scroll", fitToVisibleArea);
+    }
+
+    overlay.querySelector(".gift-popup-close").addEventListener("click", close);
+    overlay.querySelector(".gift-popup-btn-whatsapp").addEventListener("click", () => {
+      if (typeof window.gtag === "function") {
+        window.gtag("event", "yilbasi_popup_whatsapp");
+      }
+      setTimeout(close, 0);
+    });
+    overlay.querySelector(".gift-popup-btn-instagram").addEventListener("click", () => {
+      setTimeout(close, 0);
+    });
+    document.addEventListener("click", onOutsideClick, true);
+    document.addEventListener("keydown", onKeydown, true);
+  }
+
+  function close() {
+    if (!overlay) return;
+    const closing = overlay;
+    overlay = null;
+    document.removeEventListener("click", onOutsideClick, true);
+    document.removeEventListener("keydown", onKeydown, true);
+    if (window.visualViewport) {
+      window.visualViewport.removeEventListener("resize", fitToVisibleArea);
+      window.visualViewport.removeEventListener("scroll", fitToVisibleArea);
+    }
+    closing.classList.remove("active");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(() => closing.remove(), reduceMotion ? 0 : 300);
+
+    if (lastFocus && lastFocus !== document.body && document.contains(lastFocus)) {
+      lastFocus.focus({ preventScroll: true });
+    } else if (closing.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+  }
+
+  // When a page is wider than the screen, Chrome on Android places fixed
+  // elements against a taller layout viewport, so a bottom card would sit
+  // partly below the visible area. Lift the card by the hidden part.
+  function fitToVisibleArea() {
+    const vv = window.visualViewport;
+    if (!overlay || isModal || !vv || vv.scale > 1.01) return;
+    const hidden = window.innerHeight - (vv.offsetTop + vv.height);
+    overlay.style.bottom = hidden > 0 ? `${Math.round(hidden)}px` : "";
+  }
+
+  // A click on the dimmed backdrop (desktop) or anywhere outside the card
+  // (mobile) closes it.
+  function onOutsideClick(e) {
+    if (overlay && !card.contains(e.target)) close();
+  }
+
+  function onKeydown(e) {
+    if (e.key === "Escape" || e.key === "Esc") {
+      e.stopPropagation();
+      close();
+      return;
+    }
+    if (e.key !== "Tab" || !isModal) return;
+    // Keep keyboard focus inside the modal on desktop.
+    const items = card.querySelectorAll("a[href], button:not([disabled])");
+    const first = items[0];
+    const last = items[items.length - 1];
+    const active = document.activeElement;
+    if (!card.contains(active)) {
+      e.preventDefault();
+      first.focus();
+    } else if (e.shiftKey && (active === first || active === card)) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && active === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+
+  // About 4 s after the page opened, or once 30% of the page is scrolled,
+  // whichever comes first.
+  setTimeout(trigger, Math.max(0, 4000 - performance.now()));
+  window.addEventListener("scroll", onScroll, { passive: true });
+})();
