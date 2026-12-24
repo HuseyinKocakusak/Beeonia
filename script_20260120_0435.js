@@ -782,7 +782,9 @@ document.addEventListener("DOMContentLoaded", function () {
           ? `Sepetinizde <strong>${sum.count}</strong> ürün`
           : `<strong>${sum.count}</strong> item${sum.count === 1 ? "" : "s"} in your basket`;
       const totalText = sum.total
-        ? (currentLang === "tr" ? "Ara toplam " : "Subtotal ") +
+        ? (sum.perPerson
+            ? currentLang === "tr" ? "Kişi başı " : "Per person "
+            : currentLang === "tr" ? "Ara toplam " : "Subtotal ") +
           `<strong>${cart.formatPrice(sum.total)}</strong>`
         : "";
       summaryEl.innerHTML = `<span>${countText}</span><span>${totalText}</span>`;
@@ -880,13 +882,58 @@ document.addEventListener("DOMContentLoaded", function () {
       phone: document.getElementById("cartPhone"),
       address: document.getElementById("cartAddress"),
       note: document.getElementById("cartNote"),
+      company: document.getElementById("cartCompany"),
+      teamAddress: document.getElementById("cartTeamAddress"),
+      giftName: document.getElementById("cartGiftName"),
+      giftPhone: document.getElementById("cartGiftPhone"),
+      giftAddress: document.getElementById("cartGiftAddress"),
+      giftNote: document.getElementById("cartGiftNote"),
     };
+    const peopleEl = document.getElementById("cartPeople");
+    const modeBtns = Array.from(document.querySelectorAll("#cartModes .cart-mode"));
+    const deliveryEls = Array.from(document.querySelectorAll('input[name="teamDelivery"]'));
+    const hidePriceEl = document.getElementById("cartGiftHidePrice");
     if (!drawer || !cartBtn) return;
+
+    // Order types: individual (default), team (the basket is one person's
+    // share, multiplied by the number of people) and gift (sent to someone
+    // else, with a note). All three share the same basket.
+    const MODES = ["individual", "team", "gift"];
+    const MIN_PEOPLE = 2;
+    const MAX_PEOPLE = 999;
+    const REQUIRED = {
+      individual: ["name", "phone", "address"],
+      team: ["company", "name", "phone", "teamAddress"],
+      gift: ["name", "phone", "giftName", "giftPhone", "giftAddress"],
+    };
+    const PHONE_FIELDS = ["phone", "giftPhone"];
+    const GIFT_FIELDS = ["giftName", "giftPhone", "giftAddress", "giftNote"];
 
     const T = {
       tr: {
-        greeting: "Merhaba BEEONIA, sipariş vermek istiyorum.",
+        greeting: {
+          individual: "Merhaba BEEONIA, sipariş vermek istiyorum.",
+          team: "Merhaba BEEONIA, ekibim için toplu alım yapmak istiyorum.",
+          gift: "Merhaba BEEONIA, hediye göndermek istiyorum.",
+        },
+        orderType: "Sipariş türü",
+        modes: { individual: "Bireysel", team: "Ekip", gift: "Hediye" },
+        people: "kişi",
+        peopleLabel: "Kişi sayısı",
         order: "Sipariş:",
+        perPersonOrder: "Kişi başı:",
+        company: "Firma / ekip",
+        teamAddress: "Adres",
+        delivery: "Teslimat",
+        single: "Tek adrese",
+        separate: "Ayrı adreslere (listeyi ileteceğim)",
+        sender: "Gönderen",
+        giftName: "Alıcının adı soyadı",
+        giftPhone: "Alıcının telefonu",
+        giftAddress: "Teslimat adresi",
+        recipient: "Alıcı",
+        giftNote: "Hediye notu",
+        hidePrice: "Fiyat bilgisi: Yalnızca bana gelsin",
         subtotal: "Ara toplam",
         name: "Ad Soyad",
         phone: "Telefon",
@@ -902,15 +949,43 @@ document.addEventListener("DOMContentLoaded", function () {
           phone: "05xx xxx xx xx",
           address: "Mahalle, sokak, no, ilçe / il",
           note: "Teslimat zamanı veya petek bal gramajı gibi notlar",
+          company: "Firma veya ekip adı",
+          teamAddress: "Mahalle, sokak, no, ilçe / il",
+          giftName: "Alıcının adı ve soyadı",
+          giftPhone: "05xx xxx xx xx",
+          giftAddress: "Mahalle, sokak, no, ilçe / il",
+          giftNote: "Alıcıya iletmek istediğiniz not",
         },
         missing: "WhatsApp'a göndermek için doldurun: ",
         emptyHint: "Sepetinize en az bir ürün ekleyin.",
         ready: "Buton WhatsApp'ı mesajınız hazır şekilde açar; göndermek için WhatsApp'ta Gönder'e basmanız yeterli.",
         phoneInvalid: "geçerli bir telefon numarası",
+        giftPhoneInvalid: "alıcı için geçerli bir telefon numarası",
       },
       en: {
-        greeting: "Hello BEEONIA, I would like to place an order.",
+        greeting: {
+          individual: "Hello BEEONIA, I would like to place an order.",
+          team: "Hello BEEONIA, I would like to place a bulk order for my team.",
+          gift: "Hello BEEONIA, I would like to send a gift.",
+        },
+        orderType: "Order type",
+        modes: { individual: "Individual", team: "Team", gift: "Gift" },
+        people: "people",
+        peopleLabel: "Number of people",
         order: "Order:",
+        perPersonOrder: "Per person:",
+        company: "Company / team",
+        teamAddress: "Address",
+        delivery: "Delivery",
+        single: "One address",
+        separate: "Separate addresses (I will send the list)",
+        sender: "From",
+        giftName: "Recipient's full name",
+        giftPhone: "Recipient's phone",
+        giftAddress: "Delivery address",
+        recipient: "To",
+        giftNote: "Gift note",
+        hidePrice: "Price details: Only to me",
         subtotal: "Subtotal",
         name: "Full name",
         phone: "Phone",
@@ -926,11 +1001,18 @@ document.addEventListener("DOMContentLoaded", function () {
           phone: "+90 5xx xxx xx xx",
           address: "Street, number, district, city",
           note: "Delivery time, comb honey weight, etc.",
+          company: "Company or team name",
+          teamAddress: "Street, number, district, city",
+          giftName: "Recipient's full name",
+          giftPhone: "+90 5xx xxx xx xx",
+          giftAddress: "Street, number, district, city",
+          giftNote: "The note you would like the recipient to read",
         },
         missing: "To send via WhatsApp, please fill in: ",
         emptyHint: "Add at least one product to your basket.",
         ready: "The button opens WhatsApp with your message ready; just press Send in WhatsApp.",
         phoneInvalid: "a valid phone number",
+        giftPhoneInvalid: "a valid phone number for the recipient",
       },
     };
 
@@ -939,15 +1021,37 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // ----- State -----
-    let state = { items: [], customer: { name: "", phone: "", address: "", note: "" } };
+    let state = {
+      items: [],
+      mode: "individual",
+      people: 10,
+      delivery: "single",
+      hidePrice: true,
+      customer: {
+        name: "", phone: "", address: "", note: "",
+        company: "", teamAddress: "",
+        giftName: "", giftPhone: "", giftAddress: "", giftNote: "",
+      },
+    };
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
       if (saved && Array.isArray(saved.items)) {
         state.items = saved.items.filter((it) => it && it.id && it.qty > 0);
         state.customer = Object.assign(state.customer, saved.customer || {});
+        // Baskets saved before the order types existed have none of these.
+        if (MODES.includes(saved.mode)) state.mode = saved.mode;
+        state.people = clampPeople(saved.people, state.people);
+        if (saved.delivery === "separate") state.delivery = "separate";
+        if (saved.hidePrice === false) state.hidePrice = false;
       }
     } catch (e) {
       /* storage unavailable or corrupt: start empty */
+    }
+
+    function clampPeople(value, fallback) {
+      const n = parseInt(value, 10);
+      if (!n) return fallback;
+      return Math.max(MIN_PEOPLE, Math.min(MAX_PEOPLE, n));
     }
 
     function save() {
@@ -967,6 +1071,11 @@ document.addEventListener("DOMContentLoaded", function () {
       const h = card.querySelector(".product-info h3");
       const key = l || lang();
       return (h && h.getAttribute(`data-${key}`)) || card.dataset.title || "";
+    }
+
+    function productImage(card) {
+      const img = card.querySelector(".product-image img");
+      return (img && img.getAttribute("src")) || "";
     }
 
     // "1100₺" -> 1100, "2.000₺" -> 2000
@@ -994,6 +1103,7 @@ document.addEventListener("DOMContentLoaded", function () {
         it.price = v.price;
         it.nameTr = productName(card, "tr");
         it.nameEn = productName(card, "en");
+        it.img = productImage(card);
         return true;
       });
     }
@@ -1016,6 +1126,7 @@ document.addEventListener("DOMContentLoaded", function () {
           qty: qty,
           nameTr: productName(card, "tr"),
           nameEn: productName(card, "en"),
+          img: productImage(card),
         });
       }
       save();
@@ -1025,41 +1136,108 @@ document.addEventListener("DOMContentLoaded", function () {
       cartBtn.classList.add("bump");
     }
 
+    // Total of the chosen products, before multiplying by the team size.
+    function basketTotal() {
+      return state.items.reduce((n, it) => n + parsePrice(it.price) * it.qty, 0);
+    }
+
+    function orderTotal() {
+      return basketTotal() * (state.mode === "team" ? state.people : 1);
+    }
+
     // ----- Message -----
     function buildMessage() {
       const t = T[lang()];
-      const c = state.customer;
-      const lines = [t.greeting, "", t.order];
-      let total = 0;
+      const mode = state.mode;
+      const c = {};
+      Object.keys(state.customer).forEach((k) => {
+        c[k] = String(state.customer[k] || "").trim();
+      });
+      const team = mode === "team";
+      const lines = [
+        t.greeting[mode],
+        "",
+        `${t.orderType}: ${t.modes[mode]}` + (team ? `, ${state.people} ${t.people}` : ""),
+        "",
+        team ? t.perPersonOrder : t.order,
+      ];
       state.items.forEach((it, i) => {
         const unit = parsePrice(it.price);
-        const line = unit * it.qty;
-        total += line;
         lines.push(
           `${i + 1}. ${itemName(it)} (${it.weight}) × ${it.qty}` +
-            (unit ? ` = ${formatPrice(line)}` : ""),
+            (unit ? ` = ${formatPrice(unit * it.qty)}` : ""),
         );
       });
-      if (total) lines.push(`${t.subtotal}: ${formatPrice(total)}`);
+      const total = orderTotal();
+      if (total) {
+        lines.push(
+          `${t.subtotal}: ` +
+            (team ? `${formatPrice(basketTotal())} × ${state.people} = ` : "") +
+            formatPrice(total),
+        );
+      }
+
       const info = [];
-      if (c.name.trim()) info.push(`${t.name}: ${c.name.trim()}`);
-      if (c.phone.trim()) info.push(`${t.phone}: ${c.phone.trim()}`);
-      if (c.address.trim()) info.push(`${t.address}: ${c.address.trim()}`);
-      if (c.note.trim()) info.push(`${t.note}: ${c.note.trim()}`);
+      const push = (label, value) => {
+        if (value) info.push(`${label}: ${value}`);
+      };
+      if (mode === "gift") {
+        push(t.sender, [c.name, c.phone].filter(Boolean).join(", "));
+        push(t.recipient, [c.giftName, c.giftPhone].filter(Boolean).join(", "));
+        push(t.giftAddress, c.giftAddress);
+        push(t.giftNote, c.giftNote);
+        if (state.hidePrice) info.push(t.hidePrice);
+      } else {
+        if (team) push(t.company, c.company);
+        push(t.name, c.name);
+        push(t.phone, c.phone);
+        if (team) {
+          push(t.delivery, t[state.delivery]);
+          if (state.delivery === "single") push(t.address, c.teamAddress);
+        } else {
+          push(t.address, c.address);
+          push(t.note, c.note);
+        }
+      }
       if (info.length) lines.push("", ...info);
       return { text: lines.join("\n"), total: total };
     }
 
+    // Keys of the required fields that are empty or invalid in this mode.
+    function missingKeys() {
+      return REQUIRED[state.mode].filter((k) => {
+        if (k === "teamAddress" && state.delivery === "separate") return false;
+        const value = String(state.customer[k] || "").trim();
+        if (!value) return true;
+        return PHONE_FIELDS.includes(k) && value.replace(/\D/g, "").length < 10;
+      });
+    }
+
     function missingFields() {
       const t = T[lang()];
-      const c = state.customer;
-      const missing = [];
-      if (!c.name.trim()) missing.push(t.name);
-      const digits = c.phone.replace(/\D/g, "");
-      if (!c.phone.trim()) missing.push(t.phone);
-      else if (digits.length < 10) missing.push(t.phoneInvalid);
-      if (!c.address.trim()) missing.push(t.address);
-      return missing;
+      return missingKeys().map((k) =>
+        PHONE_FIELDS.includes(k) && String(state.customer[k] || "").trim()
+          ? t[k + "Invalid"]
+          : t[k],
+      );
+    }
+
+    // Show only the parts of the drawer that belong to the chosen type.
+    function applyMode() {
+      drawer.querySelectorAll("[data-cart-mode]").forEach((el) => {
+        el.hidden = el.dataset.cartMode !== state.mode;
+      });
+      modeBtns.forEach((b) => {
+        b.setAttribute("aria-pressed", String(b.dataset.mode === state.mode));
+      });
+      const teamAddress = fields.teamAddress && fields.teamAddress.closest(".cart-field");
+      if (teamAddress && state.delivery === "separate") teamAddress.hidden = true;
+    }
+
+    function setPeople(value) {
+      state.people = clampPeople(value, state.people);
+      save();
+      render();
     }
 
     // Only the parts that change while typing; keeps input focus intact.
@@ -1078,6 +1256,7 @@ document.addEventListener("DOMContentLoaded", function () {
         ready = true;
       }
       hintEl.classList.toggle("ready", ready);
+      if (ready) hintEl.classList.remove("shake");
       waBtn.setAttribute("aria-disabled", String(!ready));
       waBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg.text)}`;
     }
@@ -1085,6 +1264,7 @@ document.addEventListener("DOMContentLoaded", function () {
     function render() {
       const t = T[lang()];
       const count = state.items.reduce((n, it) => n + it.qty, 0);
+      applyMode();
       cartCount.textContent = String(count);
       cartCount.hidden = count === 0;
       cartBtn.classList.toggle("has-items", count > 0);
@@ -1106,6 +1286,13 @@ document.addEventListener("DOMContentLoaded", function () {
         meta.className = "cart-item-meta";
         meta.textContent = `${it.weight}${it.price ? " · " + it.price : ""}`;
         info.append(name, meta);
+        if (it.img) {
+          const thumb = document.createElement("img");
+          thumb.className = "cart-item-thumb";
+          thumb.src = it.img;
+          thumb.alt = "";
+          li.appendChild(thumb);
+        }
 
         const controls = document.createElement("div");
         controls.className = "cart-item-controls";
@@ -1158,9 +1345,18 @@ document.addEventListener("DOMContentLoaded", function () {
         itemsEl.appendChild(li);
       });
 
-      const msg = buildMessage();
-      subtotalRow.hidden = !msg.total;
-      subtotalEl.textContent = msg.total ? formatPrice(msg.total) : "";
+      const total = orderTotal();
+      const team = state.mode === "team";
+      subtotalRow.hidden = !total;
+      subtotalEl.textContent = total ? formatPrice(total) : "";
+      document.getElementById("cartBreakdown").hidden = !(team && total);
+      document.getElementById("cartTeamNote").hidden = !(team && total);
+      document.getElementById("cartPerPerson").textContent = formatPrice(basketTotal());
+      document.getElementById("cartPeopleCount").textContent = String(state.people);
+      peopleEl.value = String(state.people);
+      document.getElementById("cartPeopleMinus").setAttribute("aria-label", `${t.peopleLabel}: ${t.decrease}`);
+      document.getElementById("cartPeoplePlus").setAttribute("aria-label", `${t.peopleLabel}: ${t.increase}`);
+      document.getElementById("cartModes").setAttribute("aria-label", t.orderType);
 
       Object.keys(fields).forEach((k) => {
         if (fields[k]) fields[k].placeholder = t.placeholders[k];
@@ -1181,13 +1377,41 @@ document.addEventListener("DOMContentLoaded", function () {
       });
     });
 
+    modeBtns.forEach((b) => {
+      b.addEventListener("click", () => {
+        if (state.mode === b.dataset.mode) return;
+        state.mode = b.dataset.mode;
+        save();
+        render();
+        if (typeof gtag === "function") gtag("event", "order_type", { order_type: state.mode });
+      });
+    });
+
+    document.getElementById("cartPeopleMinus").addEventListener("click", () => setPeople(state.people - 1));
+    document.getElementById("cartPeoplePlus").addEventListener("click", () => setPeople(state.people + 1));
+    peopleEl.addEventListener("change", () => setPeople(peopleEl.value));
+
+    deliveryEls.forEach((el) => {
+      el.checked = el.value === state.delivery;
+      el.addEventListener("change", () => {
+        if (!el.checked) return;
+        state.delivery = el.value;
+        save();
+        render();
+      });
+    });
+
+    hidePriceEl.checked = state.hidePrice;
+    hidePriceEl.addEventListener("change", () => {
+      state.hidePrice = hidePriceEl.checked;
+      save();
+      updateMessage();
+    });
+
     waBtn.addEventListener("click", (e) => {
       if (waBtn.getAttribute("aria-disabled") === "true") {
         e.preventDefault();
-        const firstEmpty = ["name", "phone", "address"].find(
-          (k) => !state.customer[k].trim() ||
-            (k === "phone" && state.customer.phone.replace(/\D/g, "").length < 10),
-        );
+        const firstEmpty = missingKeys()[0];
         if (state.items.length && firstEmpty) fields[firstEmpty].focus();
         hintEl.classList.remove("shake");
         void hintEl.offsetWidth;
@@ -1195,12 +1419,21 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
       }
       if (typeof gtag === "function") {
-        gtag("event", "whatsapp_order", { value: buildMessage().total, currency: "TRY" });
+        gtag("event", "whatsapp_order", {
+          value: orderTotal(),
+          currency: "TRY",
+          order_type: state.mode,
+        });
       }
     });
 
     document.getElementById("cartClear").addEventListener("click", () => {
       state.items = [];
+      // The recipient is another person; don't keep their details around.
+      GIFT_FIELDS.forEach((k) => {
+        state.customer[k] = "";
+        fields[k].value = "";
+      });
       save();
       render();
     });
@@ -1235,7 +1468,8 @@ document.addEventListener("DOMContentLoaded", function () {
     function summary() {
       return {
         count: state.items.reduce((n, it) => n + it.qty, 0),
-        total: state.items.reduce((n, it) => n + parsePrice(it.price) * it.qty, 0),
+        total: basketTotal(),
+        perPerson: state.mode === "team",
       };
     }
 
