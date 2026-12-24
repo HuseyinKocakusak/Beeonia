@@ -257,7 +257,7 @@ def head(index_src, name, lang):
 '''
 
 
-def build(index_src, localize, Tree):
+def build(index_src, localize, Tree, stamp):
     tree = Tree(index_src)
     tree.feed(index_src)
     tree.close()
@@ -288,5 +288,5 @@ def build(index_src, localize, Tree):
             out = os.path.join(ROOT, rel) if rel.endswith(".html") else os.path.join(ROOT, rel, "index.html")
             os.makedirs(os.path.dirname(out), exist_ok=True)
             with open(out, "w", encoding="utf-8") as f:
-                f.write(doc)
+                f.write(stamp(doc))
     print(f"{len(PAGES)} sub-pages written in tr and en")
