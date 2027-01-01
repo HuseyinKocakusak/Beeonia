@@ -2423,6 +2423,33 @@ document.addEventListener("DOMContentLoaded", function () {
   (function initScience() {
     const articles = [
       {
+        titleEn: "UK Honeys Show Anti-Inflammatory Activity in Macrophage Cells Following In Vitro Digestion (2026)",
+        titleTr: "İngiltere Balları, Laboratuvarda Sindirim Sonrasında Makrofaj Hücrelerinde Anti-İnflamatuar Aktivite Gösteriyor (2026)",
+        date: "2027-01-15",
+        summaryEn: "In vitro study of nine heather and two non-heather UK honeys after simulated digestion: most digested samples reduced nitric oxide release in LPS-stressed macrophages, four significantly suppressed TNF-α secretion, and all of them lowered reactive oxygen species production, suggesting that part of honey's anti-inflammatory and antioxidant activity survives digestion.",
+        summaryTr: "Dokuz funda (heather) ve iki farklı İngiltere balının simüle sindirim sonrasında incelendiği in vitro çalışma; sindirilmiş örneklerin çoğu LPS ile uyarılmış makrofajlarda nitrik oksit salınımını azaltmış, dördü TNF-α salgısını anlamlı biçimde baskılamış ve tamamı reaktif oksijen türlerinin üretimini düşürmüştür. Bulgular, balın anti-inflamatuar ve antioksidan etkisinin bir kısmının sindirimden sonra da korunabildiğine işaret etmektedir.",
+        categories: ["honey", "immunity"],
+        url: "https://doi.org/10.1016/j.foodchem.2026.152623"
+      },
+      {
+        titleEn: "Phytochemical Characterization and Evaluation of the Antiproliferative and Immunomodulatory Activities of Bee Pollen Extracts In Vitro and In Vivo (2026)",
+        titleTr: "Arı Poleni Ekstrelerinin Fitokimyasal Karakterizasyonu ile In Vitro ve In Vivo Antiproliferatif ve İmmünomodülatör Aktivitelerinin Değerlendirilmesi (2026)",
+        date: "2027-01-08",
+        summaryEn: "Study testing bee pollen extracts prepared with different ethanol concentrations: the extracts showed antiproliferative activity in cancer cell lines, raised caspase-3 and lowered VEGF levels, enhanced immune cell activity, and reduced tumor volume in a mouse model; the authors describe the findings as preliminary evidence that needs further mechanistic and safety studies.",
+        summaryTr: "Farklı etanol oranlarıyla hazırlanan arı poleni ekstrelerini inceleyen çalışma; ekstreler kanser hücre hatlarında hücre çoğalmasını baskılamış, kaspaz-3 düzeyini artırıp VEGF düzeyini düşürmüş, bağışıklık hücrelerinin aktivitesini güçlendirmiş ve fare modelinde tümör hacmini azaltmıştır. Yazarlar bulguları, mekanizma ve güvenlik açısından ileri çalışmalar gerektiren ön kanıt olarak değerlendirmektedir.",
+        categories: ["pollen", "immunity"],
+        url: "https://doi.org/10.3389/fphar.2026.1950595"
+      },
+      {
+        titleEn: "Comparative Metabolomic Profiling of Brain Responses and Analysis of Nursing Behavior in Honey Bees (Apis mellifera) Exposed to Coumaphos and Fipronil (2026)",
+        titleTr: "Kumafos ve Fipronile Maruz Kalan Bal Arılarında (Apis mellifera) Beyin Yanıtlarının Karşılaştırmalı Metabolomik Profili ve Bakıcılık Davranışının Analizi (2026)",
+        date: "2027-01-01",
+        summaryEn: "Laboratory study showing that 10 days of exposure to coumaphos (a Varroa treatment) or fipronil (an agricultural insecticide) reduced nursing performance in honey bees, while brain metabolomic profiling revealed pesticide-specific disruptions, including NAD+-dependent signaling and glutathione metabolism for coumaphos and sphingolipid and amino acid metabolism for fipronil, underscoring their risks to colony health.",
+        summaryTr: "Kumafos (Varroa mücadelesinde kullanılan bir ilaç) veya fipronile (tarımsal bir böcek ilacı) 10 gün maruz kalmanın bal arılarında bakıcılık performansını düşürdüğünü gösteren laboratuvar çalışması; beyin metabolomik analizi, kumafosta NAD+ bağımlı sinyal iletimi ve glutatyon metabolizmasında, fipronilde ise sfingolipit ve amino asit metabolizmasında ilaca özgü bozulmalar ortaya koymuş ve bu maddelerin koloni sağlığı için oluşturduğu riskleri vurgulamıştır.",
+        categories: ["bee-welfare", "brain"],
+        url: "https://doi.org/10.1016/j.ecoenv.2026.121240"
+      },
+      {
         titleEn: "The Honey Bee \"Hive\" Microbiota: Meta-Analysis Reveals a Native and Aerobic Microbiota Prevalent Throughout the Social Resource Niche (2024)",
         titleTr: "Bal Arısı \"Kovan\" Mikrobiyotası: Meta-Analiz, Sosyal Kaynak Nişinde Yaygın, Yerli ve Aerobik Bir Mikrobiyotayı Ortaya Koyuyor (2024)",
         date: "2026-12-18",
