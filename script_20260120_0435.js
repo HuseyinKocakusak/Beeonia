@@ -2425,7 +2425,7 @@ document.addEventListener("DOMContentLoaded", function () {
       {
         titleEn: "UK Honeys Show Anti-Inflammatory Activity in Macrophage Cells Following In Vitro Digestion (2026)",
         titleTr: "İngiltere Balları, Laboratuvarda Sindirim Sonrasında Makrofaj Hücrelerinde Anti-İnflamatuar Aktivite Gösteriyor (2026)",
-        date: "2027-01-15",
+        date: "2026-12-25",
         summaryEn: "In vitro study of nine heather and two non-heather UK honeys after simulated digestion: most digested samples reduced nitric oxide release in LPS-stressed macrophages, four significantly suppressed TNF-α secretion, and all of them lowered reactive oxygen species production, suggesting that part of honey's anti-inflammatory and antioxidant activity survives digestion.",
         summaryTr: "Dokuz funda (heather) ve iki farklı İngiltere balının simüle sindirim sonrasında incelendiği in vitro çalışma; sindirilmiş örneklerin çoğu LPS ile uyarılmış makrofajlarda nitrik oksit salınımını azaltmış, dördü TNF-α salgısını anlamlı biçimde baskılamış ve tamamı reaktif oksijen türlerinin üretimini düşürmüştür. Bulgular, balın anti-inflamatuar ve antioksidan etkisinin bir kısmının sindirimden sonra da korunabildiğine işaret etmektedir.",
         categories: ["honey", "immunity"],
